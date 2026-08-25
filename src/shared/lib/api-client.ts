@@ -58,6 +58,32 @@ async function tryRefresh(): Promise<boolean> {
 }
 
 /**
+ * At most one refresh in flight at a time.
+ *
+ * The API rotates the refresh token on every use and treats a reuse of the
+ * same token as a stolen-token attack: it revokes the whole family and the
+ * doctor is logged out. Pages here fire several requests at once (the leads
+ * list loads stats + rows; the detail loads the lead + the plan catalog), so
+ * an expired access token would 401 all of them and, without this guard,
+ * each would POST its own /auth/refresh with the same cookie. Every caller
+ * awaits the same promise instead.
+ */
+let refreshInFlight: Promise<boolean> | null = null;
+
+function refreshOnce(): Promise<boolean> {
+  refreshInFlight ??= tryRefresh().finally(() => {
+    refreshInFlight = null;
+  });
+  return refreshInFlight;
+}
+
+/** Test seam: drop any in-flight refresh and the in-memory token. */
+export function resetApiClientState(): void {
+  refreshInFlight = null;
+  accessToken = null;
+}
+
+/**
  * Thin fetch wrapper around the .NET API: attaches the bearer token, always
  * sends the refresh cookie, and on a 401 tries a single silent refresh + retry.
  */
@@ -77,11 +103,14 @@ export async function apiFetch<T>(
     return fetch(`${API_BASE_URL}${path}`, { ...init, headers, credentials: "include" });
   };
 
+  const tokenSent = accessToken;
   let response = await send();
 
   if (response.status === 401 && !options.skipRefresh) {
-    const refreshed = await tryRefresh();
-    if (refreshed) {
+    // A concurrent request may have refreshed while this one was in flight —
+    // then the 401 is stale and retrying with the new token is enough.
+    const alreadyRefreshed = accessToken !== null && accessToken !== tokenSent;
+    if (alreadyRefreshed || (await refreshOnce())) {
       response = await send();
     }
   }

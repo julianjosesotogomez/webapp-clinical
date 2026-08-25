@@ -34,10 +34,14 @@ npm run dev      # Dev server — http://localhost:3000
 npm run build    # Production build
 npm run start    # Serve the production build
 npm run lint     # ESLint (flat config)
+npm test         # Vitest (node environment, `src/**/*.test.ts`)
 ```
 
 - Requires **Node.js 20.9+** (Next.js 16).
-- **No test framework is set up yet.** If you add one, wire it into `package.json` and document it here.
+- **Vitest**, same setup as the mobile app: `environment: "node"`, `include: ["src/**/*.test.ts"]`,
+  alias `@` → `src`. There is no jsdom and no component renderer — the pattern is to keep decision
+  logic out of components, in a plain module, and test that (see `shared/lib/api-client.test.ts` and
+  `modules/patients/schemas/`). If a test needs the DOM, add jsdom deliberately and document it here.
 
 ## Stack notes (non-obvious)
 
@@ -106,8 +110,11 @@ Rules that follow directly from the architecture:
 - **Never call `leads-clinical-ai` (Python) or the database.** All reads and writes go through the .NET API.
 - **Access token in memory, not `localStorage`.** The refresh token lives only in the httpOnly cookie; send
   `credentials: "include"` on every request and retry once via `/refresh` on a 401 (Fase 4).
-- The API base URL is `NEXT_PUBLIC_CLINICAL_API_URL` (`.env.local`). Dev is **https** because the refresh
-  cookie is `Secure`.
+- The API base URL is `NEXT_PUBLIC_CLINICAL_API_URL`. It has **one value per way of running the API**,
+  and `.env.example` is the list: `http://localhost:8080` (API in Docker — the default),
+  `https://localhost:7004` or `http://localhost:5234` (API native, https/http profile). Running this
+  app in Docker? `compose.web.yml` injects the variable and `.env.local` is ignored entirely. The
+  refresh cookie is `Secure`, but browsers treat `localhost` as a secure context, so http works locally.
 
 ## Conventions
 

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { UserPlus } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
@@ -27,35 +26,17 @@ import { ApiError } from "@/shared/lib/api-client";
 import { activatePatient } from "@/modules/patients/services/patients-client";
 import type { Patient } from "@/modules/patients/types";
 import type { Gender, LeadDetail } from "@/modules/leads/types";
+import {
+  activatePatientSchema,
+  cleanOptional,
+  type ActivatePatientFormValues,
+} from "@/modules/patients/schemas/activate-patient.schema";
 
 const GENDER_LABELS: Record<Gender, string> = {
   male: "Masculino",
   female: "Femenino",
   other: "Otro",
   not_specified: "No especificado",
-};
-
-const schema = z.object({
-  firstName: z.string().min(1, "Requerido").max(150),
-  lastName: z.string().min(1, "Requerido").max(150),
-  birthDate: z.string().min(1, "La fecha de nacimiento es obligatoria."),
-  gender: z.enum(["male", "female", "other", "not_specified"]),
-  idNumber: z.string().max(30).optional(),
-  phone: z.string().max(20).optional(),
-  email: z.union([z.literal(""), z.string().email("Correo inválido").max(255)]),
-  address: z.string().optional(),
-  personalHistory: z.string().optional(),
-  familyHistory: z.string().optional(),
-  allergies: z.string().optional(),
-  currentMedications: z.string().optional(),
-  generalNotes: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof schema>;
-
-const clean = (value?: string) => {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : undefined;
 };
 
 export function ActivatePatientForm({
@@ -74,8 +55,8 @@ export function ActivatePatientForm({
     handleSubmit,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  } = useForm<ActivatePatientFormValues>({
+    resolver: zodResolver(activatePatientSchema),
     defaultValues: {
       firstName: lead.firstName,
       lastName: lead.lastName,
@@ -93,7 +74,7 @@ export function ActivatePatientForm({
     },
   });
 
-  async function onSubmit(values: FormValues) {
+  async function onSubmit(values: ActivatePatientFormValues) {
     setSubmitError(null);
     try {
       const patient = await activatePatient(lead.id, {
@@ -101,15 +82,15 @@ export function ActivatePatientForm({
         lastName: values.lastName.trim(),
         birthDate: values.birthDate,
         gender: values.gender,
-        idNumber: clean(values.idNumber),
-        phone: clean(values.phone),
-        email: clean(values.email),
-        address: clean(values.address),
-        personalHistory: clean(values.personalHistory),
-        familyHistory: clean(values.familyHistory),
-        allergies: clean(values.allergies),
-        currentMedications: clean(values.currentMedications),
-        generalNotes: clean(values.generalNotes),
+        idNumber: cleanOptional(values.idNumber),
+        phone: cleanOptional(values.phone),
+        email: cleanOptional(values.email),
+        address: cleanOptional(values.address),
+        personalHistory: cleanOptional(values.personalHistory),
+        familyHistory: cleanOptional(values.familyHistory),
+        allergies: cleanOptional(values.allergies),
+        currentMedications: cleanOptional(values.currentMedications),
+        generalNotes: cleanOptional(values.generalNotes),
       });
       onActivated(patient);
     } catch (error) {

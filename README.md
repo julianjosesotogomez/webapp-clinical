@@ -46,12 +46,28 @@ public intake ──▶ .NET MediCoreAI.Clinical API ──▶  webapp-clinical 
 
 ```bash
 npm install
-cp .env.example .env.local   # NEXT_PUBLIC_CLINICAL_API_URL → the .NET API (https://localhost:7004 in dev)
+cp .env.example .env.local   # pick the NEXT_PUBLIC_CLINICAL_API_URL that matches your API
 npm run dev                  # http://localhost:3000
+npm test                     # vitest
 ```
 
-Dev runs over **https** (the refresh cookie is `Secure`), and the .NET API must be running with at
-least one seeded `Doctor` user. Requires **Node.js 20.9+**.
+`NEXT_PUBLIC_CLINICAL_API_URL` must point at wherever the .NET API is actually listening — the
+three supported setups are listed in `.env.example`:
+
+| How you run the API | URL |
+|---|---|
+| Docker (`docker compose up -d`) | `http://localhost:8080` — the default |
+| `dotnet run`, https profile | `https://localhost:7004` (accept Kestrel's self-signed cert) |
+| `dotnet run`, http profile | `http://localhost:5234` |
+
+**Running this app in Docker instead?** `compose.web.yml` injects the variables into the
+`web-clinical` service and `.env.local` is not used at all. The values there point at
+`localhost:<published port>`, not Docker's internal DNS, because `NEXT_PUBLIC_*` is read by the
+browser on the host.
+
+The refresh token rides a `Secure` cookie; browsers treat `localhost` as a secure context, so it
+works over http locally too. The API must be running with at least one seeded `Doctor` user.
+Requires **Node.js 20.9+**.
 
 ## Tech stack
 
