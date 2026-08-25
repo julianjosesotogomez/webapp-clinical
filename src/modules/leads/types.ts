@@ -1,3 +1,5 @@
+import type { Gender } from "@/shared/clinical";
+
 export type SubmissionStatus =
   | "new"
   | "contacted"
@@ -45,7 +47,8 @@ export interface LeadFilter {
   pageSize: number;
 }
 
-export type Gender = "male" | "female" | "other" | "not_specified";
+// Gender lives in @/shared/clinical — the enum is shared with clinical.patients.
+export type { Gender } from "@/shared/clinical";
 
 export type MedicalPlanCategory =
   | "weight_control"

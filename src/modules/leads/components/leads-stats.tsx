@@ -19,7 +19,14 @@ const TILES: Tile[] = [
   { key: "converted", label: "Pacientes", icon: UserCheck, tint: "text-primary" },
 ];
 
-export function LeadsStats({ stats }: { stats: LeadStats | null }) {
+export function LeadsStats({
+  stats,
+  failed = false,
+}: {
+  stats: LeadStats | null;
+  /** True once the counters request failed — a skeleton forever would read as "still loading". */
+  failed?: boolean;
+}) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {TILES.map(({ key, label, icon: Icon, tint }) => (
@@ -33,6 +40,13 @@ export function LeadsStats({ stats }: { stats: LeadStats | null }) {
               {stats ? (
                 <p className="text-xl font-semibold text-foreground tabular-nums">
                   {stats[key]}
+                </p>
+              ) : failed ? (
+                <p
+                  className="text-xl font-semibold text-muted-foreground tabular-nums"
+                  title="No pudimos cargar los contadores"
+                >
+                  —
                 </p>
               ) : (
                 <Skeleton className="mt-1 h-6 w-10" />

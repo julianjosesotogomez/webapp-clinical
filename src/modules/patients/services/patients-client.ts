@@ -1,5 +1,9 @@
 import { apiFetch } from "@/shared/lib/api-client";
-import type { Patient, PromoteLeadRequest } from "@/modules/patients/types";
+import type {
+  Patient,
+  PatientDetail,
+  PromoteLeadRequest,
+} from "@/modules/patients/types";
 
 /**
  * POST /api/v1/leads/{id}/activate — promotes a lead into a patient (creates the
@@ -18,4 +22,9 @@ export function activatePatient(
 /** GET /api/v1/patients — all patients, newest first. */
 export function getPatients(): Promise<Patient[]> {
   return apiFetch<Patient[]>("/api/v1/patients");
+}
+
+/** GET /api/v1/patients/{id} — the patient with its clinical history. Throws ApiError on 404. */
+export function getPatient(patientId: string): Promise<PatientDetail> {
+  return apiFetch<PatientDetail>(`/api/v1/patients/${patientId}`);
 }

@@ -12,13 +12,8 @@ import {
   LeadStatusBadge,
   ReviewStatusBadge,
 } from "@/modules/leads/components/lead-status-badge";
+import { formatDate } from "@/shared/format";
 import type { LeadSummary } from "@/modules/leads/types";
-
-const dateFormatter = new Intl.DateTimeFormat("es-CO", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
 
 function formatConfidence(score: number | null): string {
   return score === null ? "—" : `${Math.round(score * 100)}%`;
@@ -66,7 +61,7 @@ export function LeadsTable({ leads }: { leads: LeadSummary[] }) {
                 <ReviewStatusBadge status={lead.reviewStatus} />
               </TableCell>
               <TableCell className="text-muted-foreground">
-                {dateFormatter.format(new Date(lead.createdAt))}
+                {formatDate(lead.createdAt)}
               </TableCell>
             </TableRow>
           ))}

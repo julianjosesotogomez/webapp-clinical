@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { ApiError } from "@/shared/lib/api-client";
+import { apiErrorText } from "@/shared/lib/api-error-text";
 import { reviewLead } from "@/modules/leads/services/leads-client";
 import { categoryLabel } from "@/modules/leads/plan-labels";
 import { ReviewStatusBadge } from "@/modules/leads/components/lead-status-badge";
@@ -95,10 +96,12 @@ export function ReviewPanel({
       });
       onReviewed(updated);
     } catch (e) {
+      // 409 has a meaning only this screen knows; for everything else the API's own
+      // ProblemDetails is more specific than anything we could invent here.
       setError(
         e instanceof ApiError && e.status === 409
           ? "Este lead ya fue revisado por otro médico."
-          : "No pudimos guardar la decisión. Intenta de nuevo.",
+          : apiErrorText(e, "No pudimos guardar la decisión. Intenta de nuevo.").message,
       );
     } finally {
       setSubmitting(false);

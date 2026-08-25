@@ -1,4 +1,4 @@
-import type { Gender } from "@/modules/leads/types";
+import type { Gender } from "@/shared/clinical";
 
 /** Mirrors the .NET PatientDto (camelCase; birthDate is a yyyy-mm-dd string). */
 export interface Patient {
@@ -13,6 +13,26 @@ export interface Patient {
   address: string | null;
   isActive: boolean;
   createdAt: string;
+}
+
+/** Mirrors the .NET MedicalRecordDto — the patient's permanent clinical history. */
+export interface MedicalRecord {
+  id: string;
+  openedAt: string;
+  personalHistory: string | null;
+  familyHistory: string | null;
+  allergies: string | null;
+  currentMedications: string | null;
+  generalNotes: string | null;
+  updatedAt: string;
+}
+
+/** Mirrors the .NET PatientDetailDto — the patient plus its record and originating lead. */
+export interface PatientDetail extends Patient {
+  updatedAt: string;
+  medicalRecord: MedicalRecord | null;
+  /** The intake submission this patient was promoted from, when it still exists. */
+  leadId: string | null;
 }
 
 /** Body of POST /api/v1/leads/{id}/activate. */
@@ -30,4 +50,20 @@ export interface PromoteLeadRequest {
   allergies?: string;
   currentMedications?: string;
   generalNotes?: string;
+}
+
+/**
+ * What the activation form needs from the lead it is promoting — a value object owned by this
+ * module, so `patients` does not have to know the shape of a lead. The caller (the lead detail
+ * page) maps its own data onto it.
+ */
+export interface LeadPrefill {
+  leadId: string;
+  firstName: string;
+  lastName: string;
+  birthDate: string | null;
+  gender: Gender;
+  idNumber: string | null;
+  phone: string | null;
+  email: string | null;
 }

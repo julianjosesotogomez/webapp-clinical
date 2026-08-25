@@ -40,6 +40,9 @@ import {
 import { AgentResultCard } from "@/modules/leads/components/agent-result-card"
 import { QuestionnaireAnswers } from "@/modules/leads/components/questionnaire-answers"
 import { ReviewPanel } from "@/modules/leads/components/review-panel"
+import { LeadsStats } from "@/modules/leads/components/leads-stats"
+import { PatientDetailView } from "@/modules/patients/components/patient-detail"
+import type { PatientDetail } from "@/modules/patients/types"
 import type {
   AgentResultDetail,
   QuestionnaireResponseDetail,
@@ -62,9 +65,39 @@ const sections = [
   { id: "table", label: "Tabla y skeleton" },
   { id: "lead-cards", label: "Tarjetas del lead" },
   { id: "review", label: "Decisión del médico" },
+  { id: "stats", label: "Contadores del panel" },
+  { id: "patient", label: "Ficha del paciente" },
   { id: "hero", label: "Panel de marca (login)" },
   { id: "footer", label: "Footer" },
 ]
+
+// ---- Patients fixture ----
+
+const samplePatient: PatientDetail = {
+  id: "sg-patient",
+  firstName: "Ana",
+  lastName: "Ríos",
+  birthDate: "1984-03-02",
+  gender: "female",
+  idNumber: "1020304050",
+  phone: "3001234567",
+  email: "ana.rios@example.com",
+  address: "Calle 123 #45-67, Bogotá",
+  isActive: true,
+  createdAt: "2026-08-20T14:05:00Z",
+  updatedAt: "2026-08-25T09:12:00Z",
+  leadId: "sg-lead",
+  medicalRecord: {
+    id: "sg-record",
+    openedAt: "2026-08-20",
+    personalHistory: "Hipertensión controlada desde 2021.",
+    familyHistory: "Diabetes tipo 2 (madre).",
+    allergies: "Penicilina.",
+    currentMedications: "Losartán 50 mg/día.",
+    generalNotes: null,
+    updatedAt: "2026-08-25T09:12:00Z",
+  },
+}
 
 // ---- Token tables (values mirrored from globals.css) ----
 
@@ -422,6 +455,36 @@ export function StyleguideContent() {
               />
             </CardContent>
           </Card>
+        </Section>
+
+        {/* Dashboard counters */}
+        <Section
+          id="stats"
+          title="Contadores del panel"
+          description="Tiles del listado de leads en sus tres estados: cargando, con datos y con la petición fallida (guion en vez de un skeleton eterno)."
+        >
+          <div className="flex flex-col gap-6">
+            <Specimen label="cargando">
+              <LeadsStats stats={null} />
+            </Specimen>
+            <Specimen label="con datos">
+              <LeadsStats
+                stats={{ total: 128, pendingReview: 9, approved: 74, converted: 41 }}
+              />
+            </Specimen>
+            <Specimen label="falló la carga">
+              <LeadsStats stats={null} failed />
+            </Specimen>
+          </div>
+        </Section>
+
+        {/* Patient record */}
+        <Section
+          id="patient"
+          title="Ficha del paciente"
+          description="Datos del paciente y su historia clínica. Los campos sin registrar se marcan explícitamente en vez de quedar en blanco."
+        >
+          <PatientDetailView patient={samplePatient} />
         </Section>
 
         {/* Hero / login brand panel */}

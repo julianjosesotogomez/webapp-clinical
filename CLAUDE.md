@@ -84,6 +84,13 @@ console. The rules:
   navy scrim.
 - **Extract repeated/stateful JSX** into components rather than leaving markup inline, and reuse shadcn
   primitives before writing new ones.
+- **Cross-feature vocabulary lives in `src/shared/`**, not in whichever module needed it first:
+  `clinical.ts` (the `Gender` enum and its labels, shared because `intake.submissions` reuses
+  `clinical.patient_gender`) and `format.ts` (the `es-CO` date formatters and `ageFromBirthDate`).
+  A `yyyy-mm-dd` value is a calendar date — `format.ts` anchors it to local midnight so a birth
+  date does not shift a day in UTC-5.
+- **A module never imports another module's types.** `patients` takes a `LeadPrefill` it owns; the
+  lead detail page maps its own data onto it.
 
 ## Data contract (read before wiring any request)
 
@@ -104,7 +111,9 @@ contracts in `../../backend-clinical/MediCoreAI.Clinical/CLAUDE.md` and the cont
   already reviewed, `400` if `edited` without a `finalPlanId`).
 - **Patients** — `POST /api/v1/leads/{id}/activate` promotes the lead into `clinical.patients` and
   opens its medical record (`201` with the new patient; `409` if the lead was already converted).
-  `GET /api/v1/patients` lists them, newest first, **not paginated**.
+  `GET /api/v1/patients` lists them, newest first, **not paginated**; `GET /api/v1/patients/{id}`
+  returns the patient with its medical record and the id of the lead it came from (`404` if
+  unknown).
 - `api/v1/medical-plans` — `GET /` (active plans catalog, used by the "edit plan" selector).
 - All of the above require the `Doctor` role (`[Authorize(Roles = "Doctor")]`).
 - Enums serialize as **snake_case strings** over the wire (`"new"`, `"weight_control"`, `"approved"`),
@@ -114,7 +123,16 @@ Rules that follow directly from the architecture:
 
 - **Never call `leads-clinical-ai` (Python) or the database.** All reads and writes go through the .NET API.
 - **Access token in memory, not `localStorage`.** The refresh token lives only in the httpOnly cookie; send
-  `credentials: "include"` on every request and retry once via `/refresh` on a 401 (Fase 4).
+  `credentials: "include"` on every request and retry once via `/refresh` on a 401.
+- **At most one refresh in flight** (`refreshOnce` in `api-client.ts`). The API rotates the refresh
+  token and treats reuse as theft — a second concurrent `/auth/refresh` revokes the family and logs
+  the doctor out.
+- **Every request is bounded in time** (`DEFAULT_TIMEOUT_MS`) and every failure arrives as an
+  `ApiError`: a timeout becomes `408`, an unreachable API becomes `0`, and the RFC-7807 `detail`
+  from the backend is carried through. `shared/lib/api-error-text.ts` turns any of them into a
+  Spanish message plus whether retrying is worth it — use it instead of writing new copy.
+- **A missing `NEXT_PUBLIC_CLINICAL_API_URL` throws.** It used to fall back to `""`, which sent
+  every request at the frontend's own origin and produced 404s that looked like backend bugs.
 - The API base URL is `NEXT_PUBLIC_CLINICAL_API_URL`. It has **one value per way of running the API**,
   and `.env.example` is the list: `http://localhost:8080` (API in Docker — the default),
   `https://localhost:7004` or `http://localhost:5234` (API native, https/http profile). Running this
@@ -129,7 +147,9 @@ Rules that follow directly from the architecture:
   `auth` (login schema/service/context + `AuthProvider`) and `leads` (list, filters, detail, review panel,
   the `questionnaire-labels`/`plan-labels` maps) and `patients` (activation form with the clinical
   history, patients table, `schemas/activate-patient.schema.ts`). Routes: `/login`, `/dashboard`
-  (role-guarded layout), `/dashboard/leads`, `/dashboard/leads/[id]`, `/dashboard/patients`.
+  (role-guarded layout), `/dashboard/leads`, `/dashboard/leads/[id]`, `/dashboard/patients`,
+  `/dashboard/patients/[id]`. `app/error.tsx` and `app/not-found.tsx` cover the two failure
+  surfaces the router owns.
   Create a module when the business demands it, not before.
 - **Zod schemas live in `modules/<feature>/schemas/`**, never inline in the component that submits
   them — that is what makes them testable without a DOM.

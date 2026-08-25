@@ -15,14 +15,8 @@ import { QuestionnaireAnswers } from "@/modules/leads/components/questionnaire-a
 import { AgentResultCard } from "@/modules/leads/components/agent-result-card";
 import { ReviewPanel } from "@/modules/leads/components/review-panel";
 import { ActivatePatientForm } from "@/modules/patients/components/activate-patient-form";
-import type { Gender, LeadDetail, MedicalPlan } from "@/modules/leads/types";
-
-const GENDER_LABELS: Record<Gender, string> = {
-  male: "Masculino",
-  female: "Femenino",
-  other: "Otro",
-  not_specified: "No especificado",
-};
+import { genderLabel } from "@/shared/clinical";
+import type { LeadDetail, MedicalPlan } from "@/modules/leads/types";
 
 function Detail({ label, value }: { label: string; value: string | null }) {
   return (
@@ -70,7 +64,7 @@ export function LeadDetailView({
                 <Detail label="Correo" value={lead.email} />
                 <Detail label="Teléfono" value={lead.phone} />
                 <Detail label="Documento" value={lead.idNumber} />
-                <Detail label="Género" value={GENDER_LABELS[lead.gender]} />
+                <Detail label="Género" value={genderLabel(lead.gender)} />
                 <Detail label="Fecha de nacimiento" value={lead.birthDate} />
                 <Detail label="Ciudad" value={lead.city} />
                 <Detail label="Fuente" value={lead.source} />
@@ -157,7 +151,16 @@ export function LeadDetailView({
           </CardHeader>
           <CardContent>
             <ActivatePatientForm
-              lead={lead}
+              lead={{
+                leadId: lead.id,
+                firstName: lead.firstName,
+                lastName: lead.lastName,
+                birthDate: lead.birthDate,
+                gender: lead.gender,
+                idNumber: lead.idNumber,
+                phone: lead.phone,
+                email: lead.email,
+              }}
               onActivated={() => {
                 setActivating(false);
                 onActivated();

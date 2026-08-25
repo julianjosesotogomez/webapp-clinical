@@ -4,8 +4,10 @@ import {
   ApiError,
   apiFetch,
   getAccessToken,
+  NETWORK_STATUS,
   resetApiClientState,
   setAccessToken,
+  TIMEOUT_STATUS,
 } from "@/shared/lib/api-client"
 
 function json(body: unknown, status = 200): Response {
@@ -147,7 +149,7 @@ describe("request shaping", () => {
       body: JSON.stringify({ decision: "approved" }),
     })
 
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
     expect(authHeader(init)).toBe("Bearer live")
     expect(new Headers(init.headers).get("Content-Type")).toBe("application/json")
     expect(init.credentials).toBe("include")
@@ -166,5 +168,85 @@ describe("request shaping", () => {
       name: "ApiError",
       status: 409,
     })
+  })
+})
+
+describe("error reporting", () => {
+  it("carries the backend's own explanation from the ProblemDetails body", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        json({ title: "Bad Request", detail: "finalPlanId es obligatorio al editar." }, 400),
+      ),
+    )
+
+    await expect(apiFetch("/api/v1/leads/x/review")).rejects.toMatchObject({
+      status: 400,
+      detail: "finalPlanId es obligatorio al editar.",
+    })
+  })
+
+  it("falls back to the validation errors when there is no detail", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        json({ title: "Validation", errors: { lastName: ["Requerido"] } }, 400),
+      ),
+    )
+
+    await expect(apiFetch("/api/v1/leads/x/activate")).rejects.toMatchObject({
+      detail: "Requerido",
+    })
+  })
+
+  it("survives an error response with no body at all", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 500 })))
+
+    await expect(apiFetch("/api/v1/leads")).rejects.toMatchObject({
+      status: 500,
+      detail: undefined,
+    })
+  })
+
+  it("reports a timeout as 408", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new DOMException("timed out", "TimeoutError")
+      }),
+    )
+
+    await expect(apiFetch("/api/v1/leads", {}, { timeoutMs: 5 })).rejects.toMatchObject({
+      name: "ApiError",
+      status: TIMEOUT_STATUS,
+    })
+  })
+
+  it("reports an unreachable API as a transport error, not a crash", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch")
+      }),
+    )
+
+    await expect(apiFetch("/api/v1/leads")).rejects.toMatchObject({
+      name: "ApiError",
+      status: NETWORK_STATUS,
+    })
+  })
+
+  it("refuses to run against the frontend's own origin when the API URL is unset", async () => {
+    const configured = process.env.NEXT_PUBLIC_CLINICAL_API_URL
+    const fetchMock = vi.fn()
+    vi.stubGlobal("fetch", fetchMock)
+    delete process.env.NEXT_PUBLIC_CLINICAL_API_URL
+
+    try {
+      await expect(apiFetch("/api/v1/leads")).rejects.toBeInstanceOf(ApiError)
+      expect(fetchMock).not.toHaveBeenCalled()
+    } finally {
+      process.env.NEXT_PUBLIC_CLINICAL_API_URL = configured
+    }
   })
 })

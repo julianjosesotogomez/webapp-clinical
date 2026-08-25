@@ -43,14 +43,26 @@ function LeadsView() {
   const [state, setState] = useState<ViewState>("loading");
   const [data, setData] = useState<PagedResult<LeadSummary> | null>(null);
   const [stats, setStats] = useState<LeadStats | null>(null);
+  const [statsFailed, setStatsFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Global counters — independent of the list filters. Refetched on retry.
+  // Global counters — independent of the list filters. Refetched on retry. A failure here must
+  // not blank the page: the tiles show a dash while the list below still renders.
   useEffect(() => {
     let active = true;
     getLeadStats()
-      .then((result) => active && setStats(result))
-      .catch(() => {});
+      .then((result) => {
+        if (active) {
+          setStats(result);
+          setStatsFailed(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setStats(null);
+          setStatsFailed(true);
+        }
+      });
     return () => {
       active = false;
     };
@@ -95,7 +107,7 @@ function LeadsView() {
       </div>
 
       <div className="mb-6">
-        <LeadsStats stats={stats} />
+        <LeadsStats stats={stats} failed={statsFailed} />
       </div>
 
       <div className="mb-4">

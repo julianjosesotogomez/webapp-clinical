@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import {
   Table,
   TableBody,
@@ -6,21 +8,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import type { Gender } from "@/modules/leads/types";
+import { genderLabel } from "@/shared/clinical";
+import { formatDate } from "@/shared/format";
 import type { Patient } from "@/modules/patients/types";
-
-const GENDER_LABELS: Record<Gender, string> = {
-  male: "Masculino",
-  female: "Femenino",
-  other: "Otro",
-  not_specified: "No especificado",
-};
-
-const dateFormatter = new Intl.DateTimeFormat("es-CO", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
 
 export function PatientsTable({ patients }: { patients: Patient[] }) {
   return (
@@ -38,8 +28,13 @@ export function PatientsTable({ patients }: { patients: Patient[] }) {
         <TableBody>
           {patients.map((patient) => (
             <TableRow key={patient.id}>
-              <TableCell className="font-medium text-foreground">
-                {patient.firstName} {patient.lastName}
+              <TableCell className="font-medium">
+                <Link
+                  href={`/dashboard/patients/${patient.id}`}
+                  className="text-foreground hover:text-primary hover:underline"
+                >
+                  {patient.firstName} {patient.lastName}
+                </Link>
               </TableCell>
               <TableCell className="text-muted-foreground">
                 {patient.idNumber ?? "—"}
@@ -48,10 +43,10 @@ export function PatientsTable({ patients }: { patients: Patient[] }) {
                 {patient.email ?? patient.phone ?? "—"}
               </TableCell>
               <TableCell className="text-muted-foreground">
-                {GENDER_LABELS[patient.gender]}
+                {genderLabel(patient.gender)}
               </TableCell>
               <TableCell className="text-muted-foreground">
-                {dateFormatter.format(new Date(patient.createdAt))}
+                {formatDate(patient.createdAt)}
               </TableCell>
             </TableRow>
           ))}

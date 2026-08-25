@@ -23,28 +23,22 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { ApiError } from "@/shared/lib/api-client";
+import { apiErrorText } from "@/shared/lib/api-error-text";
 import { activatePatient } from "@/modules/patients/services/patients-client";
-import type { Patient } from "@/modules/patients/types";
-import type { Gender, LeadDetail } from "@/modules/leads/types";
+import type { LeadPrefill, Patient } from "@/modules/patients/types";
+import { GENDERS, GENDER_LABELS, type Gender } from "@/shared/clinical";
 import {
   activatePatientSchema,
   cleanOptional,
   type ActivatePatientFormValues,
 } from "@/modules/patients/schemas/activate-patient.schema";
 
-const GENDER_LABELS: Record<Gender, string> = {
-  male: "Masculino",
-  female: "Femenino",
-  other: "Otro",
-  not_specified: "No especificado",
-};
-
 export function ActivatePatientForm({
   lead,
   onActivated,
   onCancel,
 }: {
-  lead: LeadDetail;
+  lead: LeadPrefill;
   onActivated: (patient: Patient) => void;
   onCancel: () => void;
 }) {
@@ -77,7 +71,7 @@ export function ActivatePatientForm({
   async function onSubmit(values: ActivatePatientFormValues) {
     setSubmitError(null);
     try {
-      const patient = await activatePatient(lead.id, {
+      const patient = await activatePatient(lead.leadId, {
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         birthDate: values.birthDate,
@@ -97,7 +91,7 @@ export function ActivatePatientForm({
       setSubmitError(
         error instanceof ApiError && error.status === 409
           ? "Este lead ya fue convertido en paciente."
-          : "No pudimos activar al paciente. Intenta de nuevo.",
+          : apiErrorText(error, "No pudimos activar al paciente. Intenta de nuevo.").message,
       );
     }
   }
@@ -131,11 +125,11 @@ export function ActivatePatientForm({
                 <Select value={field.value} onValueChange={(v) => field.onChange(v ?? "")}>
                   <SelectTrigger id="gender" className="h-8 w-full">
                     <SelectValue>
-                      {(value: Gender) => GENDER_LABELS[value] ?? "Selecciona"}
+                      {(value: Gender) => (value ? GENDER_LABELS[value] : "Selecciona")}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {(Object.keys(GENDER_LABELS) as Gender[]).map((g) => (
+                    {GENDERS.map((g) => (
                       <SelectItem key={g} value={g}>
                         {GENDER_LABELS[g]}
                       </SelectItem>
