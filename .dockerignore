@@ -1,0 +1,10 @@
+# No enviar al daemon de Docker el contexto pesado/innecesario.
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+npm-debug.log*
+Dockerfile*
+.dockerignore
