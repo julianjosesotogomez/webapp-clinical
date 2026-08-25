@@ -5,8 +5,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 `webapp-clinical` is the **doctor-facing, desktop-first webapp** of the MediCoreAI platform. Authenticated
-doctors use it to **review leads** captured by the public intake app and to **validate the plan** the
-recommendation agent suggested for each lead (approve / reject / edit).
+doctors use it to **review leads** captured by the public intake app, **validate the plan** the
+recommendation agent suggested for each lead (approve / reject / edit), and **activate a lead as a
+patient** — capturing the clinical history that opens their medical record.
 
 It is the sibling of `frontend-clinical/webappmobile-clinical` (the public, mobile-first intake form) —
 **same stack, same feature-sliced architecture** — but with two deliberate differences:
@@ -98,8 +99,12 @@ contracts in `../../backend-clinical/MediCoreAI.Clinical/CLAUDE.md` and the cont
   Requires `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (same OAuth Web client id as the API's `Google:ClientId`); when
   unset, the button is hidden and password login still works. The authorized JavaScript origin must be
   registered in Google Cloud Console for the button to render.
-- `api/v1/leads` — `GET /` (paginated + filters), `GET /{id}` (detail), `PATCH /{id}/review` (doctor's
-  decision; `409` if already reviewed, `400` if `edited` without a `finalPlanId`).
+- `api/v1/leads` — `GET /` (paginated + filters), `GET /stats` (global dashboard counters, which
+  ignore the list filters), `GET /{id}` (detail), `PATCH /{id}/review` (doctor's decision; `409` if
+  already reviewed, `400` if `edited` without a `finalPlanId`).
+- **Patients** — `POST /api/v1/leads/{id}/activate` promotes the lead into `clinical.patients` and
+  opens its medical record (`201` with the new patient; `409` if the lead was already converted).
+  `GET /api/v1/patients` lists them, newest first, **not paginated**.
 - `api/v1/medical-plans` — `GET /` (active plans catalog, used by the "edit plan" selector).
 - All of the above require the `Doctor` role (`[Authorize(Roles = "Doctor")]`).
 - Enums serialize as **snake_case strings** over the wire (`"new"`, `"weight_control"`, `"approved"`),
@@ -122,7 +127,11 @@ Rules that follow directly from the architecture:
   schemas, types per module); framework-agnostic globals in `src/shared/` (shadcn `components/ui`,
   `lib/utils`, the single `lib/api-client.ts`); `src/app/` holds thin routes only. Current modules:
   `auth` (login schema/service/context + `AuthProvider`) and `leads` (list, filters, detail, review panel,
-  the `questionnaire-labels`/`plan-labels` maps). Routes: `/login`, `/dashboard` (role-guarded layout),
-  `/dashboard/leads`, `/dashboard/leads/[id]`. Create a module when the business demands it, not before.
+  the `questionnaire-labels`/`plan-labels` maps) and `patients` (activation form with the clinical
+  history, patients table, `schemas/activate-patient.schema.ts`). Routes: `/login`, `/dashboard`
+  (role-guarded layout), `/dashboard/leads`, `/dashboard/leads/[id]`, `/dashboard/patients`.
+  Create a module when the business demands it, not before.
+- **Zod schemas live in `modules/<feature>/schemas/`**, never inline in the component that submits
+  them — that is what makes them testable without a DOM.
 - **Desktop-first**: design and verify at desktop widths first.
 - **UI copy is in Spanish** (Colombia); code identifiers, comments, and docs stay in English.

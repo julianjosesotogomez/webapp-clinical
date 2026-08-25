@@ -2,7 +2,8 @@
 
 Doctor-facing, **desktop-first** webapp of the MediCoreAI platform. Authenticated doctors review the
 leads captured by the public intake app and **validate the plan** the recommendation agent suggested
-for each one — approve it, reject it, or edit it to a different plan from the catalog.
+for each one — approve it, reject it, or edit it to a different plan from the catalog. Once a lead is
+worth taking on, the doctor **activates it as a patient** and opens its medical record.
 
 It talks to a **single backend**: the .NET `MediCoreAI.Clinical` API. It never calls the Python intake
 service (`leads-clinical-ai`) or the database directly.
@@ -17,6 +18,10 @@ service (`leads-clinical-ai`) or the database directly.
 - **Lead detail + decision** (`/dashboard/leads/[id]`) — readable questionnaire answers, the agent's
   suggested plan (confidence + ranked alternatives), and the review panel (approve / reject with
   mandatory notes / edit to a catalog plan). Concurrent reviews are handled (409 → clear message).
+- **Activate a patient** — from the lead detail, a form prefilled from the lead captures the clinical
+  history (personal and family history, allergies, current medication) and promotes the lead into
+  `clinical.patients`. A lead already converted returns 409 and the form says so.
+- **Patients list** (`/dashboard/patients`) — every activated patient, newest first.
 
 ## Architecture
 
@@ -27,11 +32,13 @@ src/
 ├── app/                      # thin routes only
 │   ├── login/                # /login
 │   └── dashboard/            # role-guarded layout
-│       └── leads/            # list + [id] detail
+│       ├── leads/            # list + [id] detail
+│       └── patients/         # activated patients
 ├── modules/                  # business features (self-contained)
 │   ├── auth/                 # schema · service · context (AuthProvider) · login form
-│   └── leads/                # types · leads-client · components (table, filters, detail,
-│                             #   agent-result-card, review-panel) · questionnaire/plan label maps
+│   ├── leads/                # types · leads-client · components (table, filters, stats, detail,
+│   │                         #   agent-result-card, review-panel) · questionnaire/plan label maps
+│   └── patients/             # schemas · patients-client · activation form · patients table
 └── shared/                   # framework-agnostic
     ├── components/ui/         # shadcn primitives (Base UI) — generated, don't hand-edit
     └── lib/                   # api-client (single fetch wrapper + refresh) · utils
