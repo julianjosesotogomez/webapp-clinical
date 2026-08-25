@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { Button } from "@/shared/components/ui/button";
+import { DashboardShell } from "@/shared/components/dashboard-shell";
 import { useAuth } from "@/modules/auth/context/auth-context";
 
 function FullScreen({ children }: { children: React.ReactNode }) {
@@ -48,23 +48,8 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-3">
-          <span className="text-sm font-semibold text-foreground">
-            MediCoreAI · Panel clínico
-          </span>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-muted-foreground sm:inline">
-              {user.email}
-            </span>
-            <Button variant="outline" size="sm" onClick={() => logout()}>
-              Cerrar sesión
-            </Button>
-          </div>
-        </div>
-      </header>
-      <div className="flex flex-1 flex-col">{children}</div>
-    </div>
+    <DashboardShell email={user.email} onLogout={() => logout()}>
+      {children}
+    </DashboardShell>
   );
 }

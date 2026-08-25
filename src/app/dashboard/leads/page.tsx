@@ -5,13 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { getLeads } from "@/modules/leads/services/leads-client";
+import { getLeads, getLeadStats } from "@/modules/leads/services/leads-client";
 import type {
+  LeadStats,
   LeadSummary,
   PagedResult,
   SubmissionStatus,
 } from "@/modules/leads/types";
 import { LeadsFilters } from "@/modules/leads/components/leads-filters";
+import { LeadsStats } from "@/modules/leads/components/leads-stats";
 import { LeadsTable } from "@/modules/leads/components/leads-table";
 
 const PAGE_SIZE = 20;
@@ -40,7 +42,19 @@ function LeadsView() {
 
   const [state, setState] = useState<ViewState>("loading");
   const [data, setData] = useState<PagedResult<LeadSummary> | null>(null);
+  const [stats, setStats] = useState<LeadStats | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+
+  // Global counters — independent of the list filters. Refetched on retry.
+  useEffect(() => {
+    let active = true;
+    getLeadStats()
+      .then((result) => active && setStats(result))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
 
   useEffect(() => {
     let active = true;
@@ -78,6 +92,10 @@ function LeadsView() {
         <p className="text-sm text-muted-foreground">
           Revisa los prospectos capturados y valida el plan sugerido.
         </p>
+      </div>
+
+      <div className="mb-6">
+        <LeadsStats stats={stats} />
       </div>
 
       <div className="mb-4">

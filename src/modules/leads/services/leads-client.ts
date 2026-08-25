@@ -2,11 +2,17 @@ import { apiFetch } from "@/shared/lib/api-client";
 import type {
   LeadDetail,
   LeadFilter,
+  LeadStats,
   LeadSummary,
   MedicalPlan,
   PagedResult,
   ReviewRequest,
 } from "@/modules/leads/types";
+
+/** GET /api/v1/leads/stats — dashboard counters. */
+export function getLeadStats(): Promise<LeadStats> {
+  return apiFetch<LeadStats>("/api/v1/leads/stats");
+}
 
 /** GET /api/v1/leads — paginated, filtered list of leads. */
 export function getLeads(

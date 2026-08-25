@@ -98,6 +98,7 @@ export default function LeadDetailPage() {
             lead={lead}
             plans={plans}
             onReviewed={(updated) => setLead(updated)}
+            onActivated={() => setReloadKey((key) => key + 1)}
           />
         )}
       </div>

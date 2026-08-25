@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Lock, LogIn, Mail } from "lucide-react";
 
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
 } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
@@ -58,24 +60,38 @@ export function LoginForm() {
       <FieldGroup>
         <Field data-invalid={!!errors.email}>
           <FieldLabel htmlFor="email">Correo</FieldLabel>
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder="doctor@medicoreai.com"
-            {...register("email")}
-          />
+          <div className="relative">
+            <Mail
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="doctor@medicoreai.com"
+              className="pl-8"
+              {...register("email")}
+            />
+          </div>
           <FieldError errors={[errors.email]} />
         </Field>
 
         <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            {...register("password")}
-          />
+          <div className="relative">
+            <Lock
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              className="pl-8"
+              {...register("password")}
+            />
+          </div>
           <FieldError errors={[errors.password]} />
         </Field>
 
@@ -86,16 +102,13 @@ export function LoginForm() {
         )}
 
         <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+          <LogIn data-icon="inline-start" />
           {isSubmitting ? "Ingresando..." : "Iniciar sesión"}
         </Button>
 
         {googleEnabled && (
           <>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="h-px flex-1 bg-border" />
-              <span>o</span>
-              <span className="h-px flex-1 bg-border" />
-            </div>
+            <FieldSeparator>o</FieldSeparator>
             <GoogleSignInButton />
           </>
         )}

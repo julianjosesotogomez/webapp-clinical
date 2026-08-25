@@ -29,6 +29,14 @@ export interface PagedResult<T> {
   pageSize: number;
 }
 
+/** Mirrors the .NET LeadStatsDto — dashboard counters. */
+export interface LeadStats {
+  total: number;
+  pendingReview: number;
+  approved: number;
+  converted: number;
+}
+
 export interface LeadFilter {
   status?: SubmissionStatus;
   from?: string;
