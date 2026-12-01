@@ -114,7 +114,10 @@ contracts in `../../backend-clinical/MediCoreAI.Clinical/CLAUDE.md` and the cont
   `GET /api/v1/patients` lists them, newest first, **not paginated**; `GET /api/v1/patients/{id}`
   returns the patient with its medical record and the id of the lead it came from (`404` if
   unknown). `PATCH /api/v1/patients/{id}/medical-record` replaces the five free-text history
-  fields (`404` if the patient is unknown).
+  fields (`404` if the patient is unknown). `POST /api/v1/patients/{id}/medical-record/facts`
+  (`{ner}`, up to 120 s) has clinical-ml analyse the record and returns the proposed facts (`503`
+  with the reason in `detail` when clinical-ml is unavailable); `GET …/facts` returns the latest
+  analysis; `PATCH …/facts/{factId}/review` stores the doctor's decision (`409` if already reviewed).
 - `api/v1/medical-plans` — `GET /` (active plans catalog, used by the "edit plan" selector).
 - All of the above require the `Doctor` role (`[Authorize(Roles = "Doctor")]`).
 - Enums serialize as **snake_case strings** over the wire (`"new"`, `"weight_control"`, `"approved"`),
@@ -147,7 +150,10 @@ Rules that follow directly from the architecture:
   `lib/utils`, the single `lib/api-client.ts`); `src/app/` holds thin routes only. Current modules:
   `auth` (login schema/service/context + `AuthProvider`) and `leads` (list, filters, detail, review panel,
   the `questionnaire-labels`/`plan-labels` maps) and `patients` (activation form with the clinical
-  history, patients table, editable medical record on the detail page, `schemas/activate-patient.schema.ts`).
+  history, patients table, editable medical record on the detail page, `schemas/activate-patient.schema.ts`;
+  `components/medication-facts-panel.tsx` + `facts.ts` + `services/facts-client.ts`: «Medicamentos
+  detectados», the facts clinical-ml proposes from the record via the .NET API, each with its evidence
+  highlighted, code, context, confidence and reason, for the doctor to accept, correct or reject).
   Routes: `/login`, `/dashboard` (role-guarded layout), `/dashboard/leads`, `/dashboard/leads/[id]`,
   `/dashboard/patients`, `/dashboard/patients/[id]`. `app/error.tsx` and `app/not-found.tsx` cover
   the two failure surfaces the router owns.

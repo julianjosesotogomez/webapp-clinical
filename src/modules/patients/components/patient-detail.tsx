@@ -26,6 +26,7 @@ import { ageFromBirthDate, formatDate, formatDateTime } from "@/shared/format";
 import { cn } from "@/shared/lib/utils";
 import { apiErrorText } from "@/shared/lib/api-error-text";
 import { updateMedicalRecord } from "@/modules/patients/services/patients-client";
+import { MedicationFactsPanel } from "@/modules/patients/components/medication-facts-panel";
 import type { MedicalRecord, PatientDetail } from "@/modules/patients/types";
 import {
   toUpdateRequest,
@@ -317,6 +318,9 @@ export function PatientDetailView({
           </div>
         )}
       </Card>
+
+      {/* clinical-ml's proposals from the history; not in the styleguide preview (no API). */}
+      {persist && <MedicationFactsPanel patientId={patient.id} record={record} />}
     </div>
   );
 }
