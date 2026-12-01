@@ -113,7 +113,8 @@ contracts in `../../backend-clinical/MediCoreAI.Clinical/CLAUDE.md` and the cont
   opens its medical record (`201` with the new patient; `409` if the lead was already converted).
   `GET /api/v1/patients` lists them, newest first, **not paginated**; `GET /api/v1/patients/{id}`
   returns the patient with its medical record and the id of the lead it came from (`404` if
-  unknown).
+  unknown). `PATCH /api/v1/patients/{id}/medical-record` replaces the five free-text history
+  fields (`404` if the patient is unknown).
 - `api/v1/medical-plans` — `GET /` (active plans catalog, used by the "edit plan" selector).
 - All of the above require the `Doctor` role (`[Authorize(Roles = "Doctor")]`).
 - Enums serialize as **snake_case strings** over the wire (`"new"`, `"weight_control"`, `"approved"`),
@@ -146,10 +147,10 @@ Rules that follow directly from the architecture:
   `lib/utils`, the single `lib/api-client.ts`); `src/app/` holds thin routes only. Current modules:
   `auth` (login schema/service/context + `AuthProvider`) and `leads` (list, filters, detail, review panel,
   the `questionnaire-labels`/`plan-labels` maps) and `patients` (activation form with the clinical
-  history, patients table, `schemas/activate-patient.schema.ts`). Routes: `/login`, `/dashboard`
-  (role-guarded layout), `/dashboard/leads`, `/dashboard/leads/[id]`, `/dashboard/patients`,
-  `/dashboard/patients/[id]`. `app/error.tsx` and `app/not-found.tsx` cover the two failure
-  surfaces the router owns.
+  history, patients table, editable medical record on the detail page, `schemas/activate-patient.schema.ts`).
+  Routes: `/login`, `/dashboard` (role-guarded layout), `/dashboard/leads`, `/dashboard/leads/[id]`,
+  `/dashboard/patients`, `/dashboard/patients/[id]`. `app/error.tsx` and `app/not-found.tsx` cover
+  the two failure surfaces the router owns.
   Create a module when the business demands it, not before.
 - **Zod schemas live in `modules/<feature>/schemas/`**, never inline in the component that submits
   them — that is what makes them testable without a DOM.

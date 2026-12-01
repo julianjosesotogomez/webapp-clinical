@@ -482,9 +482,24 @@ export function StyleguideContent() {
         <Section
           id="patient"
           title="Ficha del paciente"
-          description="Datos del paciente y su historia clínica. Los campos sin registrar se marcan explícitamente en vez de quedar en blanco."
+          description="Header con iniciales y la historia clínica en filas. Los campos sin registrar se marcan explícitamente. El modo edición reemplaza cada valor por un textarea."
         >
-          <PatientDetailView patient={samplePatient} />
+          <div className="flex flex-col gap-6">
+            <Specimen label="lectura">
+              <div className="w-full">
+                <PatientDetailView patient={samplePatient} persist={false} />
+              </div>
+            </Specimen>
+            <Specimen label="edición">
+              <div className="w-full">
+                <PatientDetailView
+                  patient={samplePatient}
+                  initialEditing
+                  persist={false}
+                />
+              </div>
+            </Specimen>
+          </div>
         </Section>
 
         {/* Hero / login brand panel */}

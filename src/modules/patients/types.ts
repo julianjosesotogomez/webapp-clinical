@@ -1,5 +1,12 @@
 import type { Gender } from "@/shared/clinical";
 
+/** Mirrors the .NET PatientStatsDto — dashboard counters for the patients module. */
+export interface PatientStats {
+  total: number;
+  active: number;
+  newThisMonth: number;
+}
+
 /** Mirrors the .NET PatientDto (camelCase; birthDate is a yyyy-mm-dd string). */
 export interface Patient {
   id: string;
@@ -50,6 +57,15 @@ export interface PromoteLeadRequest {
   allergies?: string;
   currentMedications?: string;
   generalNotes?: string;
+}
+
+/** Body of PATCH /api/v1/patients/{id}/medical-record. Null clears the field. */
+export interface UpdateMedicalRecordRequest {
+  personalHistory: string | null;
+  familyHistory: string | null;
+  allergies: string | null;
+  currentMedications: string | null;
+  generalNotes: string | null;
 }
 
 /**

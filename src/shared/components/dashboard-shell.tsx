@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, LogOut, Stethoscope, Users } from "lucide-react";
+import { ClipboardList, Home, LogOut, Stethoscope, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
@@ -16,6 +16,7 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
+  { href: "/dashboard", label: "Inicio", icon: Home },
   { href: "/dashboard/leads", label: "Leads", icon: ClipboardList },
   { href: "/dashboard/patients", label: "Pacientes", icon: Users },
 ];
@@ -66,7 +67,11 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // The dashboard home matches only its exact path, so it isn't "active" on every /dashboard/* page.
+  const isActive = (href: string) =>
+    href === "/dashboard"
+      ? pathname === "/dashboard"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <div className="flex flex-1">

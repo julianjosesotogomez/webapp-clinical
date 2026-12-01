@@ -41,6 +41,8 @@ export interface LeadStats {
 
 export interface LeadFilter {
   status?: SubmissionStatus;
+  /** Latest agent result's verdict — e.g. "pending" for the dashboard's review queue. */
+  reviewStatus?: ReviewStatus;
   from?: string;
   to?: string;
   page: number;

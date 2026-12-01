@@ -38,7 +38,7 @@ src/
 │   ├── auth/                 # schema · service · context (AuthProvider) · login form
 │   ├── leads/                # types · leads-client · components (table, filters, stats, detail,
 │   │                         #   agent-result-card, review-panel) · questionnaire/plan label maps
-│   └── patients/             # schemas · patients-client · activation form · patients table
+│   └── patients/             # schemas · patients-client · activation form · detail + edit · patients table
 └── shared/                   # framework-agnostic
     ├── components/ui/         # shadcn primitives (Base UI) — generated, don't hand-edit
     └── lib/                   # api-client (single fetch wrapper + refresh) · utils

@@ -20,6 +20,7 @@ export function getLeads(
 ): Promise<PagedResult<LeadSummary>> {
   const params = new URLSearchParams();
   if (filter.status) params.set("status", filter.status);
+  if (filter.reviewStatus) params.set("reviewStatus", filter.reviewStatus);
   if (filter.from) params.set("from", filter.from);
   if (filter.to) params.set("to", filter.to);
   params.set("page", String(filter.page));

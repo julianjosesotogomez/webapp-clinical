@@ -2,7 +2,10 @@ import { apiFetch } from "@/shared/lib/api-client";
 import type {
   Patient,
   PatientDetail,
+  PatientStats,
   PromoteLeadRequest,
+  MedicalRecord,
+  UpdateMedicalRecordRequest,
 } from "@/modules/patients/types";
 
 /**
@@ -19,6 +22,11 @@ export function activatePatient(
   });
 }
 
+/** GET /api/v1/patients/stats — dashboard counters (total / active / new this month). */
+export function getPatientStats(): Promise<PatientStats> {
+  return apiFetch<PatientStats>("/api/v1/patients/stats");
+}
+
 /** GET /api/v1/patients — all patients, newest first. */
 export function getPatients(): Promise<Patient[]> {
   return apiFetch<Patient[]>("/api/v1/patients");
@@ -27,4 +35,18 @@ export function getPatients(): Promise<Patient[]> {
 /** GET /api/v1/patients/{id} — the patient with its clinical history. Throws ApiError on 404. */
 export function getPatient(patientId: string): Promise<PatientDetail> {
   return apiFetch<PatientDetail>(`/api/v1/patients/${patientId}`);
+}
+
+/**
+ * PATCH /api/v1/patients/{id}/medical-record — replaces the five free-text history
+ * fields. Throws ApiError on 404.
+ */
+export function updateMedicalRecord(
+  patientId: string,
+  request: UpdateMedicalRecordRequest,
+): Promise<MedicalRecord> {
+  return apiFetch<MedicalRecord>(`/api/v1/patients/${patientId}/medical-record`, {
+    method: "PATCH",
+    body: JSON.stringify(request),
+  });
 }
